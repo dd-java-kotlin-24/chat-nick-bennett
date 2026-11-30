@@ -10,6 +10,8 @@ import java.util.UUID
 @Service
 class ChannelServiceImpl(private val channelRepository: ChannelRepository) : ChannelService {
 
+    override fun get(key: UUID): Channel = findChannel(key)
+
     override fun list(): List<Channel> =
         channelRepository.getChannelsByOrderByNameAsc()
             .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })

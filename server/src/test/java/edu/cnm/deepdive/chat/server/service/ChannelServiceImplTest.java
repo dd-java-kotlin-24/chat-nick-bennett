@@ -25,6 +25,28 @@ class ChannelServiceImplTest {
   private final ChannelService service = new ChannelServiceImpl(repository);
 
   @Test
+  void returnsChannelByExternalKey() {
+    UUID key = UUID.randomUUID();
+    Channel existing = new Channel("General", null);
+    when(repository.getChannelByExternalKey(key)).thenReturn(existing);
+
+    assertSame(existing, service.get(key));
+
+    verify(repository).getChannelByExternalKey(key);
+    verifyNoMoreInteractions(repository);
+  }
+
+  @Test
+  void rejectsGetOfMissingChannel() {
+    UUID key = UUID.randomUUID();
+
+    assertThrows(NoSuchElementException.class, () -> service.get(key));
+
+    verify(repository).getChannelByExternalKey(key);
+    verifyNoMoreInteractions(repository);
+  }
+
+  @Test
   void listsChannelsInCaseInsensitiveNameOrder() {
     Channel alpha = new Channel("alpha", null);
     Channel bravo = new Channel("Bravo", null);

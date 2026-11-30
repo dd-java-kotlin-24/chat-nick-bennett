@@ -4,7 +4,7 @@ import edu.cnm.deepdive.chat.server.model.entity.Channel
 import edu.cnm.deepdive.chat.server.repository.ChannelRepository
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
-import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -26,7 +26,7 @@ class ChannelServicePersistenceTest @Autowired constructor(
 
             service.update(key, Channel("Announcements", "Updated description"))
 
-            val updated = checkNotNull(repository.getChannelByExternalKey(key))
+            val updated = service.get(key)
             assertEquals("Announcements", updated.name)
             assertEquals("Updated description", updated.description)
             assertEquals(beforeUpdate.id, updated.id)
@@ -35,7 +35,7 @@ class ChannelServicePersistenceTest @Autowired constructor(
 
             service.delete(key)
 
-            assertNull(repository.getChannelByExternalKey(key))
+            assertThrows(NoSuchElementException::class.java) { service.get(key) }
         } finally {
             repository.getChannelByExternalKey(key)?.let { repository.delete(it) }
         }
