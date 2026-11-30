@@ -3,8 +3,11 @@ package edu.cnm.deepdive.chat.server.model.entity
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.fasterxml.jackson.annotation.JsonProperty.Access
+import jakarta.persistence.AttributeConverter
 import jakarta.persistence.CascadeType
 import jakarta.persistence.Column
+import jakarta.persistence.Convert
+import jakarta.persistence.Converter
 import jakarta.persistence.Entity
 import jakarta.persistence.FetchType
 import jakarta.persistence.GeneratedValue
@@ -18,6 +21,8 @@ import jakarta.persistence.Table
 import org.hibernate.annotations.CreationTimestamp
 import java.util.*
 import kotlin.time.Instant
+import kotlin.time.toJavaInstant
+import kotlin.time.toKotlinInstant
 
 @Entity
 @Table(
@@ -26,7 +31,7 @@ import kotlin.time.Instant
     ]
 )
 class Channel(
-    @Column(unique = true, updatable = false, nullable = false, length = 50)
+    @Column(unique = true, updatable = true, nullable = false, length = 50)
     var name: String,
 
     @Column(nullable = true, updatable = true)
@@ -44,6 +49,7 @@ class Channel(
     var externalKey: UUID? = null
 
     @Column(nullable = false, updatable = false)
+    @Convert(converter = ChannelCreatedConverter::class)
     @CreationTimestamp
     @JsonProperty(access = Access.READ_ONLY)
     var created: Instant? = null
@@ -66,5 +72,16 @@ class Channel(
     fun generateFieldValues() {
         externalKey = UUID.randomUUID()
     }
+
+}
+
+@Converter
+internal class ChannelCreatedConverter : AttributeConverter<Instant, java.time.Instant> {
+
+    override fun convertToDatabaseColumn(attribute: Instant?): java.time.Instant? =
+        attribute?.toJavaInstant()
+
+    override fun convertToEntityAttribute(dbData: java.time.Instant?): Instant? =
+        dbData?.toKotlinInstant()
 
 }
