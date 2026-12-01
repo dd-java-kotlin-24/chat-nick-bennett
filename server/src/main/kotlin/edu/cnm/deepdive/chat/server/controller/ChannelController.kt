@@ -2,7 +2,8 @@ package edu.cnm.deepdive.chat.server.controller
 
 import edu.cnm.deepdive.chat.server.model.entity.Channel
 import edu.cnm.deepdive.chat.server.service.ChannelService
-import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.hateoas.server.mvc.WebMvcLinkBuilder
+import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -12,21 +13,21 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
-import java.util.UUID
+import java.util.*
 
 @RestController
 @RequestMapping("/channels")
 class ChannelController(private val service: ChannelService) {
 
-    @GetMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
-    fun get(key: UUID): Channel {
-        TODO("Not yet implemented")
-    }
+    @GetMapping(path = ["/{key}"], produces = [MediaType.APPLICATION_JSON_VALUE])
+    fun get(@PathVariable key: UUID): Channel =
+        service.get(key)
 
     @GetMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
     fun list(): List<Channel> {
-        TODO("Not yet implemented")
+        return service.list()
     }
 
     @PostMapping(
@@ -34,7 +35,13 @@ class ChannelController(private val service: ChannelService) {
         produces = [MediaType.APPLICATION_JSON_VALUE],
     )
     fun add(@RequestBody channel: Channel): ResponseEntity<Channel> {
-        TODO("Not yet implemented")
+        val newChannel = service.add(channel)
+        val url = WebMvcLinkBuilder.linkTo(
+            WebMvcLinkBuilder.methodOn(javaClass)
+                .get(newChannel.externalKey!!)
+        )
+            .toUri()
+        return ResponseEntity.created(url).body(newChannel)
     }
 
     @PutMapping(
@@ -43,12 +50,13 @@ class ChannelController(private val service: ChannelService) {
         produces = [MediaType.APPLICATION_JSON_VALUE],
     )
     fun update(@PathVariable key: UUID, @RequestBody channel: Channel): Channel {
-        TODO("Not yet implemented")
+        return service.update(key, channel)
     }
 
     @DeleteMapping(path = ["/{key}"])
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     fun delete(@PathVariable key: UUID) {
-        TODO("Not yet implemented")
+        service.delete(key)
     }
 
 }
