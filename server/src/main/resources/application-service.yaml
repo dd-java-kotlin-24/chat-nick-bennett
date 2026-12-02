@@ -16,4 +16,10 @@ spring:
     error:
       include-message: always
 
-#  TODO: Add keys for file upload limits and security.
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: "https://accounts.google.com"
+
+#  TODO: Add keys for file upload limits.
