@@ -71,7 +71,7 @@ class GoogleAuthRepository @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            throw AuthRepository.SignInRequired("Sign-in required", e)
+            throw AuthRepository.SignInRequiredException("Sign-in required", e)
         }
     }
 
