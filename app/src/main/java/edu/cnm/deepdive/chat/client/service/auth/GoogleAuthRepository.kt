@@ -13,6 +13,7 @@ import edu.cnm.deepdive.chat.client.R
 import edu.cnm.deepdive.chat.client.model.auth.AuthCredential
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import kotlinx.coroutines.CancellationException
 
 @Singleton
 class GoogleAuthRepository @Inject constructor(
@@ -67,6 +68,8 @@ class GoogleAuthRepository @Inject constructor(
             } else {
                 throw IllegalStateException("Credential is not a Google ID token credential")
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             throw AuthRepository.SignInRequired("Sign-in required", e)
         }
