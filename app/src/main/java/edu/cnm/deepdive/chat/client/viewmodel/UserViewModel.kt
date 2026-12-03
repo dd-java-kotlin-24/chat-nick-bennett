@@ -1,13 +1,17 @@
 package edu.cnm.deepdive.chat.client.viewmodel
 
 import android.app.Activity
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import edu.cnm.deepdive.chat.client.model.domain.User
 import edu.cnm.deepdive.chat.client.service.UserService
 import jakarta.inject.Inject
+import kotlinx.coroutines.launch
+import java.util.concurrent.CompletionException
 
 @HiltViewModel
 class UserViewModel @Inject constructor(private val userService: UserService) : ViewModel() {
@@ -25,7 +29,18 @@ class UserViewModel @Inject constructor(private val userService: UserService) : 
      * @param activity host activity required by authentication provider.
      */
     fun signIn(activity: Activity) {
-        TODO("Not yet implemented")
+        viewModelScope.launch {
+            throwable.value = null
+            userService.signIn(activity).whenComplete { signedInUser, failure ->
+                viewModelScope.launch {
+                    if (failure == null) {
+                        user.value = signedInUser
+                    } else {
+                        postThrowable(failure)
+                    }
+                }
+            }
+        }
     }
 
     /**
@@ -34,7 +49,17 @@ class UserViewModel @Inject constructor(private val userService: UserService) : 
      * [throwable].
      */
     fun signOut() {
-        TODO("Not not implemented")
+        viewModelScope.launch {
+            throwable.value = null
+            userService.signOut().whenComplete { _, failure ->
+                viewModelScope.launch {
+                    user.value = null
+                    if (failure != null) {
+                        postThrowable(failure)
+                    }
+                }
+            }
+        }
     }
 
     /**
@@ -44,7 +69,10 @@ class UserViewModel @Inject constructor(private val userService: UserService) : 
      * @param throwable [Throwable] produced by a sign-in or sign-out operation.
      */
     private fun postThrowable(throwable: Throwable): Void? {
-        TODO("Not yet implemented")
+        val failure = (throwable as? CompletionException)?.cause ?: throwable
+        Log.e("UserViewModel", "Authentication operation failed", failure)
+        this.throwable.value = failure
+        return null
     }
 
 }
