@@ -20,7 +20,7 @@ public class UuidStringConverter {
   }
 
   @FromJson
-  public UUID stringToUuid(String value) {
+  public @Nullable UUID stringToUuid(@Nullable String value) {
     return (value != null) ? UUID.fromString(value) : null;
   }
 
