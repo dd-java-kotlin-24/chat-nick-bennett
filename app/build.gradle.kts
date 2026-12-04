@@ -46,6 +46,8 @@ android {
 
         resValue("string", "app_name", project.property("appName") as String)
         resValue("string", "client_id", getLocalProperty("client-id"))
+        resValue("string", "base_url", getLocalProperty("base-url"))
+        resValue("string", "log_level", getLocalProperty("log-level"))
 
     }
 
@@ -98,6 +100,9 @@ ksp {
 dependencies {
 
     // .jar-based libraries included in project
+
+    // JSpecify annotations
+    implementation(libs.jspecify)
 
     // Kotlin core & async libraries
     implementation(libs.kotlin)
